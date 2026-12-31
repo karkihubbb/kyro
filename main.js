@@ -1,46 +1,7 @@
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const revealTargets = document.querySelectorAll(".intro-left,.intro-right,.chapter-content,.manifesto h2,.footer-top");
-revealTargets.forEach((el) => el.classList.add("reveal"));
-if (!reduceMotion && "IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.16 });
-  revealTargets.forEach((el) => observer.observe(el));
-} else {
-  revealTargets.forEach((el) => el.classList.add("is-visible"));
-}
-const chapters = document.querySelectorAll(".chapter");
-let scheduled = false;
-function updateScrollScenes() {
-  const vh = window.innerHeight || 1;
-  chapters.forEach((section) => {
-    const rect = section.getBoundingClientRect();
-    const progress = Math.max(-1, Math.min(1, (vh - rect.top) / (vh + rect.height)));
-    const image = section.querySelector(".chapter-image");
-    const content = section.querySelector(".chapter-content");
-    if (!reduceMotion && image) image.style.transform = `scale(1.08) translate3d(0, ${(0.5 - progress) * 8}%, 0)`;
-    if (!reduceMotion && content) {
-      const distance = Math.max(-24, Math.min(24, (0.5 - progress) * 42));
-      content.style.transform = `translate3d(0, ${distance}px, 0)`;
-    }
-  });
-  scheduled = false;
-}
-window.addEventListener("scroll", () => {
-  if (!scheduled) {
-    requestAnimationFrame(updateScrollScenes);
-    scheduled = true;
-  }
-}, { passive: true });
-window.addEventListener("resize", updateScrollScenes, { passive: true });
-updateScrollScenes();
-const video = document.querySelector(".hero-video");
-if (video) {
-  const attempt = video.play();
-  if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
-}
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const revealTargets=document.querySelectorAll(".intro-grid,.scene-content,.statement h2,.footer-top");
+if("IntersectionObserver"in window&&!reduceMotion){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");io.unobserve(e.target)}}),{threshold:.14});revealTargets.forEach(el=>{el.classList.add("reveal");io.observe(el)})}else revealTargets.forEach(el=>el.classList.add("is-visible"));
+const scenes=document.querySelectorAll(".visual-scene");let queued=false;
+function updateScenes(){const vh=innerHeight||1;scenes.forEach(s=>{const r=s.getBoundingClientRect();const p=Math.max(-1,Math.min(1,(vh-r.top)/(vh+r.height)));const im=s.querySelector(".scene-image");const c=s.querySelector(".scene-content");if(!reduceMotion&&im)im.style.transform=`scale(1.08) translate3d(0,${(0.5-p)*9}%,0)`;if(!reduceMotion&&c)c.style.transform=`translate3d(0,${Math.max(-20,Math.min(20,(.5-p)*35))}px,0)`});queued=false}
+addEventListener("scroll",()=>{if(!queued){requestAnimationFrame(updateScenes);queued=true}},{passive:true});addEventListener("resize",updateScenes,{passive:true});updateScenes();
+const v=document.querySelector(".hero-video");if(v){const p=v.play();if(p?.catch)p.catch(()=>{})}
